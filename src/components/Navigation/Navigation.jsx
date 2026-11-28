@@ -25,6 +25,12 @@ export default function Navigation({
         <NavLink className={linkClass} to="/standings">
           Standings
         </NavLink>
+        <NavLink className={linkClass} to="/area">
+          Games by Area
+        </NavLink>
+        <NavLink className={linkClass} to="/teams">
+          Teams
+        </NavLink>
         <NavLink className={linkClass} to="/weather">
           Court Weather
         </NavLink>

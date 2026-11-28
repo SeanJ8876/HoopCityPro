@@ -1,0 +1,25 @@
+.saved-games {
+  min-height: 60vh;
+  padding: 40px 20px;
+}
+
+.saved-games__title {
+  margin: 0 0 16px;
+  font-size: 32px;
+  color: #eceff5;
+}
+
+.saved-games__message {
+  max-width: 500px;
+  margin: 0;
+  font-size: 16px;
+  color: #aab2c5;
+}
+
+.saved-games__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+  margin: 20px 0 0;
+  padding: 0;
+}

@@ -1,0 +1,96 @@
+.teams {
+  min-height: 60vh;
+  padding: 40px 20px;
+}
+
+.teams__title {
+  margin: 0 0 12px;
+  font-size: 32px;
+  color: black;
+}
+
+.teams__text {
+  margin: 0 0 24px;
+  color: red;
+}
+
+.teams__label {
+  display: none;
+}
+
+.teams__input {
+  width: 100%;
+  max-width: 500px;
+  padding: 12px 16px;
+  font-family: inherit;
+  font-size: 16px;
+  border: 1px solid #aab2c5;
+  border-radius: 6px;
+  background-color: #1e2433;
+  color: #eceff5;
+}
+
+.teams__input::placeholder {
+  color: red;
+}
+
+.teams__count {
+  margin: 20px 0 0;
+  font-size: 14px;
+  color: red;
+}
+
+.teams__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.teams__item {
+  min-width: 0;
+  padding: 16px 20px;
+  border-radius: 8px;
+  background-color: #1e2433;
+  list-style: none;
+}
+
+.teams__state {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #aab2c5;
+}
+
+.teams__name {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: #ffc145;
+  overflow-wrap: anywhere;
+}
+
+.teams__city {
+  margin: 0;
+  color: #eceff5;
+}
+
+.teams__more {
+  display: block;
+  margin: 24px auto 0;
+  color: black;
+}
+
+.teams__empty {
+  padding: 20px 0;
+}
+
+.teams__empty-title {
+  margin: 0 0 10px;
+  font-size: 24px;
+  color: #eceff5;
+}
+
+.teams__message {
+  margin: 0;
+  color: red;
+}

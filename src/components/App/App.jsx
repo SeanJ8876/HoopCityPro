@@ -4,6 +4,8 @@ import Navigation from "../Navigation/Navigation.jsx";
 import Home from "../Home/Home.jsx";
 import About from "../About/About.jsx";
 import Standings from "../Standings/Standings.jsx";
+import Teams from "../Teams/Teams.jsx";
+import AreaGames from "../AreaGames/AreaGames.jsx";
 import CourtWeather from "../CourtWeather/CourtWeather.jsx";
 import SavedGames from "../SavedGames/SavedGames.jsx";
 import ProtectedRoute from "../ProtectedRoute/ProtectedRoute.jsx";
@@ -15,6 +17,7 @@ import {
   getStandings,
 } from "../../utils/BigBallsSportsApi.js";
 import { getCoordinates, getCurrentWeather } from "../../utils/OpenMeteoApi.js";
+import { renameTeam } from "../../utils/TeamNames.js";
 import {
   register,
   login,
@@ -30,13 +33,22 @@ const REQUEST_ERROR_MESSAGE =
 const GAMES_PER_PAGE = 3;
 
 export default function App() {
-  // Search (Home page)
+  // Games, loaded once and shared by the Home search and the Area page
   const [allGames, setAllGames] = useState(null);
+
+  // Search (Home page)
   const [results, setResults] = useState({ query: "", games: [] });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
   const [visibleCount, setVisibleCount] = useState(GAMES_PER_PAGE);
+
+  // Games by Area page
+  const [areaResults, setAreaResults] = useState({ area: "", games: [] });
+  const [isLoadingArea, setIsLoadingArea] = useState(false);
+  const [areaError, setAreaError] = useState("");
+  const [hasSearchedArea, setHasSearchedArea] = useState(false);
+  const [areaVisibleCount, setAreaVisibleCount] = useState(GAMES_PER_PAGE);
 
   // Standings page
   const [standings, setStandings] = useState(null);
@@ -93,8 +105,12 @@ export default function App() {
           ? data.standings[0]
           : data.standings;
         const rows = table && table.rows ? table.rows : [];
+        const renamed = rows.map((row) => ({
+          ...row,
+          team_name: renameTeam({ name: row.team_name }).name,
+        }));
         setStandings(
-          [...rows].sort((a, b) => (b.win_pct ?? -1) - (a.win_pct ?? -1)),
+          renamed.sort((a, b) => (b.win_pct ?? -1) - (a.win_pct ?? -1)),
         );
       })
       .catch((err) => {
@@ -213,20 +229,32 @@ export default function App() {
       .finally(() => setIsLoadingWeather(false));
   }
 
+  // The free plan has a daily request limit, so games are fetched only once.
+  // Every team gets its HoopCityPro name, city, and state as they arrive.
+  function loadAllGames() {
+    if (allGames) {
+      return Promise.resolve(allGames);
+    }
+
+    return getFinishedGames().then((games) => {
+      const renamed = games.map((game) => ({
+        ...game,
+        home: renameTeam(game.home),
+        away: renameTeam(game.away),
+      }));
+      setAllGames(renamed);
+      return renamed;
+    });
+  }
+
+  // Passed down to SearchForm (through Home and Header).
   function handleSearch(query) {
     setIsLoading(true);
     setError("");
     setHasSearched(true);
     setVisibleCount(GAMES_PER_PAGE);
 
-    const loadGames = allGames
-      ? Promise.resolve(allGames)
-      : getFinishedGames().then((games) => {
-          setAllGames(games);
-          return games;
-        });
-
-    loadGames
+    loadAllGames()
       .then((games) => {
         const q = query.toLowerCase();
         const found = games
@@ -252,6 +280,35 @@ export default function App() {
 
   function handleShowMore() {
     setVisibleCount((count) => count + GAMES_PER_PAGE);
+  }
+
+  // Passed down to the Games by Area page's form.
+  function handleAreaSearch(area) {
+    setIsLoadingArea(true);
+    setAreaError("");
+    setHasSearchedArea(true);
+    setAreaVisibleCount(GAMES_PER_PAGE);
+
+    loadAllGames()
+      .then((games) => {
+        const found = games
+          .filter(
+            (game) => game.home.state === area || game.away.state === area,
+          )
+          .sort((a, b) => b.kickoff_utc.localeCompare(a.kickoff_utc));
+
+        setAreaResults({ area, games: found });
+      })
+      .catch((err) => {
+        console.error(err);
+        setAreaResults({ area, games: [] });
+        setAreaError(REQUEST_ERROR_MESSAGE);
+      })
+      .finally(() => setIsLoadingArea(false));
+  }
+
+  function handleShowMoreArea() {
+    setAreaVisibleCount((count) => count + GAMES_PER_PAGE);
   }
 
   return (
@@ -282,6 +339,24 @@ export default function App() {
             }
           />
           <Route
+            path="/area"
+            element={
+              <AreaGames
+                area={areaResults.area}
+                games={areaResults.games}
+                isLoading={isLoadingArea}
+                error={areaError}
+                hasSearched={hasSearchedArea}
+                visibleCount={areaVisibleCount}
+                onShowMore={handleShowMoreArea}
+                onSearch={handleAreaSearch}
+                isLoggedIn={isLoggedIn}
+                savedGames={savedGames}
+                onToggleSave={handleToggleSave}
+              />
+            }
+          />
+          <Route
             path="/standings"
             element={
               <Standings
@@ -294,6 +369,7 @@ export default function App() {
               />
             }
           />
+          <Route path="/teams" element={<Teams />} />
           <Route
             path="/weather"
             element={
