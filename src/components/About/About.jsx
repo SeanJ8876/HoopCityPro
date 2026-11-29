@@ -14,7 +14,7 @@ export default function About() {
       <p>
         We believe every neighborhood league deserves the same quality tools as
         the pros — clear standings, easy scheduling, and stats that celebrate
-        every player's hustle.
+        every players hustle.
       </p>
 
       <h2>The Team</h2>
