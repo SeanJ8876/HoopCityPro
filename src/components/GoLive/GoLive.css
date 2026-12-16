@@ -1,0 +1,176 @@
+.go-live {
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 60vh;
+  padding: 32px 16px 56px;
+}
+
+.go-live__title {
+  margin: 0 0 8px;
+  font-size: 32px;
+  color: #ffffff;
+}
+
+.go-live__text {
+  margin: 0 0 24px;
+  color: #c9c9cf;
+}
+
+.go-live__preview {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 122, 26, 0.6);
+  border-radius: 14px;
+  background-color: #000000;
+}
+
+.go-live__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.go-live__placeholder {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: #8a8a93;
+  text-align: center;
+  transform: translateY(-50%);
+}
+
+.go-live__badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: #e5173f;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.go-live__camera-button {
+  width: 100%;
+}
+
+.go-live__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.go-live__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.go-live__label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.go-live__input {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 16px;
+  border: 1px solid #5a5a63;
+  border-radius: 8px;
+  background-color: #141416;
+  color: #ffffff;
+}
+
+.go-live__input:disabled {
+  opacity: 0.6;
+}
+
+.go-live__group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #2e2e34;
+  border-radius: 12px;
+}
+
+.go-live__legend {
+  padding: 0 6px;
+  font-weight: 600;
+  color: #ff9a3c;
+}
+
+.go-live__hint {
+  margin: 0;
+  font-size: 13px;
+  color: #a0a0a8;
+}
+
+.go-live__check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+.go-live__destination {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.go-live__destination-name {
+  margin: 0;
+  font-weight: 600;
+}
+
+.go-live__error {
+  margin: 0;
+  color: #ff8b7a;
+}
+
+.go-live__warning {
+  margin: 0;
+  color: #ffc145;
+}
+
+.go-live__submit {
+  width: 100%;
+}
+
+.go-live__go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 56px;
+  border: none;
+  border-radius: 14px;
+  background-color: #e5173f;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(229, 23, 63, 0.5);
+}
+
+.go-live__go:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

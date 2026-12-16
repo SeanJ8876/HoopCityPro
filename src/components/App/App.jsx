@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import Navigation from "../Navigation/Navigation.jsx";
 import Home from "../Home/Home.jsx";
@@ -7,6 +7,8 @@ import Standings from "../Standings/Standings.jsx";
 import Teams from "../Teams/Teams.jsx";
 import AreaGames from "../AreaGames/AreaGames.jsx";
 import CourtWeather from "../CourtWeather/CourtWeather.jsx";
+import GoLive from "../GoLive/GoLive.jsx";
+import WatchLive from "../WatchLive/WatchLive.jsx";
 import SavedGames from "../SavedGames/SavedGames.jsx";
 import ProtectedRoute from "../ProtectedRoute/ProtectedRoute.jsx";
 import LoginModal from "../LoginModal/LoginModal.jsx";
@@ -17,19 +19,22 @@ import {
   getStandings,
 } from "../../utils/BigBallsSportsApi.js";
 import { getCoordinates, getCurrentWeather } from "../../utils/OpenMeteoApi.js";
-import { renameTeam } from "../../utils/TeamNames.js";
+import { renameTeam } from "../../utils/teamNames.js";
+import { REQUEST_ERROR_MESSAGE } from "../../utils/config.js";
 import {
+  isRealBackend,
   register,
   login,
   checkToken,
   getSavedGames,
   saveGame,
   deleteGame,
+  getLiveSessions,
+  startLive,
+  endLive,
 } from "../../utils/MainApi.js";
 import "./App.css";
 
-const REQUEST_ERROR_MESSAGE =
-  "Sorry, something went wrong during the request. There may be a connection issue or the server may be down. Please try again later.";
 const GAMES_PER_PAGE = 3;
 
 export default function App() {
@@ -64,7 +69,15 @@ export default function App() {
   const [weatherError, setWeatherError] = useState("");
   const [hasSearchedWeather, setHasSearchedWeather] = useState(false);
 
-  // Account (simulated backend)
+  // Live (Watch Live and Go Live pages)
+  const [liveSessions, setLiveSessions] = useState([]);
+  const [isLoadingLive, setIsLoadingLive] = useState(true);
+  const [liveError, setLiveError] = useState("");
+  const [liveAttempt, setLiveAttempt] = useState(0); // bump to reload the list
+  const [myLive, setMyLive] = useState(null); // the live this user started, if any
+  const myLiveRef = useRef(null); // same value, readable inside handlers that may be stale
+
+  // Account
   const [currentUser, setCurrentUser] = useState(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAuthChecked, setIsAuthChecked] = useState(false);
@@ -127,6 +140,32 @@ export default function App() {
       ignore = true;
     };
   }, [standingsAttempt]);
+
+  // Load who is live when the app opens (and again on "Refresh").
+  useEffect(() => {
+    let ignore = false;
+    setIsLoadingLive(true);
+    setLiveError("");
+
+    getLiveSessions()
+      .then((sessions) => {
+        if (ignore) return;
+        setLiveSessions(sessions);
+      })
+      .catch((err) => {
+        if (ignore) return;
+        console.error(err);
+        setLiveError(REQUEST_ERROR_MESSAGE);
+      })
+      .finally(() => {
+        if (ignore) return;
+        setIsLoadingLive(false);
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [liveAttempt]);
 
   function openModal(name) {
     setAuthError("");
@@ -195,6 +234,39 @@ export default function App() {
         );
 
     request.catch((err) => console.error(err));
+  }
+
+  // Passed down to the Watch Live page's Refresh / Try again buttons.
+  function handleRefreshLive() {
+    setLiveAttempt((attempt) => attempt + 1);
+  }
+
+  // Passed down to the Go Live page. Resolves with { id, whipUrl, warnings }.
+  function handleStartLive(payload) {
+    const token = localStorage.getItem("jwt");
+
+    return startLive(payload, token).then((session) => {
+      myLiveRef.current = { id: session.id };
+      setMyLive({ id: session.id });
+      setLiveAttempt((attempt) => attempt + 1);
+      return session;
+    });
+  }
+
+  // Passed down to the Go Live page. Safe to call when nothing is live.
+  function handleEndLive() {
+    const current = myLiveRef.current;
+    if (!current) {
+      return Promise.resolve();
+    }
+
+    const token = localStorage.getItem("jwt");
+    myLiveRef.current = null;
+    setMyLive(null);
+
+    return endLive(current.id, token).then(() => {
+      setLiveAttempt((attempt) => attempt + 1);
+    });
   }
 
   function handleRetryStandings() {
@@ -318,6 +390,7 @@ export default function App() {
           isLoggedIn={isLoggedIn}
           currentUser={currentUser}
           onSignIn={() => openModal("login")}
+          onSignUp={() => openModal("register")}
           onSignOut={handleLogout}
         />
         <Routes>
@@ -380,6 +453,33 @@ export default function App() {
                 hasSearched={hasSearchedWeather}
                 onSearch={handleWeatherSearch}
               />
+            }
+          />
+          <Route
+            path="/watch"
+            element={
+              <WatchLive
+                sessions={liveSessions}
+                isLoading={isLoadingLive}
+                error={liveError}
+                onRefresh={handleRefreshLive}
+              />
+            }
+          />
+          <Route
+            path="/live"
+            element={
+              <ProtectedRoute
+                isLoggedIn={isLoggedIn}
+                isAuthChecked={isAuthChecked}
+              >
+                <GoLive
+                  isLive={Boolean(myLive)}
+                  canBroadcast={isRealBackend}
+                  onStartLive={handleStartLive}
+                  onEndLive={handleEndLive}
+                />
+              </ProtectedRoute>
             }
           />
           <Route
