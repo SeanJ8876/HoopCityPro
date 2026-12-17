@@ -19,7 +19,7 @@ import {
   getStandings,
 } from "../../utils/BigBallsSportsApi.js";
 import { getCoordinates, getCurrentWeather } from "../../utils/OpenMeteoApi.js";
-import { renameTeam } from "../../utils/teamNames.js";
+import { renameTeam } from "../../utils/TeamNames.js";
 import { REQUEST_ERROR_MESSAGE } from "../../utils/config.js";
 import {
   isRealBackend,
